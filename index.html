@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>Foleyra</title>
+  </head>
+  <body>
+    <div class="layout">
+
+      <!-- ЛЕВАЯ ПАНЕЛЬ: библиотека звуков -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span class="brand-title">FOLEYRA</span>
+          <span class="brand-sub">Звуки</span>
+          <button type="button" id="sidebarCloseBtn" class="btn-sidebar-toggle btn-sidebar-close" title="Скрыть панель звуков" aria-label="Скрыть панель звуков">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3.5 5.5 8 10 12.5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-search">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5"/>
+            <path d="M10.5 10.5L13.5 13.5"/>
+          </svg>
+          <input type="text" id="presetSearch" placeholder="Поиск..." autocomplete="off" />
+        </div>
+        <div id="presetList" class="preset-list"></div>
+      </aside>
+
+      <!-- ПРАВАЯ ЧАСТЬ: таймлайн + нижняя док-панель -->
+      <main class="mixer">
+
+        <!-- РАБОЧАЯ ОБЛАСТЬ ТАЙМЛАЙНА -->
+        <section class="workspace-main">
+          <div class="timeline-wrap" id="timelineWrap">
+            <!-- Левая колонка: статичные подписи дорожек -->
+            <div class="track-labels-col" id="trackLabelsCol"></div>
+
+            <!-- Правая колонка: линейка + дорожки + направляющие + playhead -->
+            <div class="tracks-right" id="tracksRight">
+              <div class="time-ruler" id="timeRuler"></div>
+              <div id="tracksContainer"></div>
+
+              <!-- Временная зона новой дорожки при перетаскивании из списка -->
+              <div class="new-track-lane" id="newTrackLane">
+                <span class="new-track-hint">+ Новая дорожка</span>
+              </div>
+
+              <!-- Вертикальные направляющие при перетаскивании клипа -->
+              <div class="drag-guide" id="dragGuideLeft"></div>
+              <div class="drag-guide" id="dragGuideRight"></div>
+
+              <!-- Бегущая линия воспроизведения -->
+              <div class="playhead" id="playhead"></div>
+            </div>
+          </div>
+
+          <!-- Полоса добавления дорожки -->
+          <div class="timeline-actions">
+            <button type="button" id="sidebarOpenBtn" class="btn-add-track btn-sidebar-open" title="Показать панель звуков">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="11" rx="1"/>
+                <path d="M6 2.5v11"/>
+              </svg>
+              <span>Звуки</span>
+            </button>
+            <button id="addTrackBtn" class="btn-add-track">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3v10M3 8h10"/>
+              </svg>
+              <span>Добавить дорожку</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ЕДИНАЯ НИЖНЯЯ ДОК-ПАНЕЛЬ УПРАВЛЕНИЯ -->
+        <footer class="controls-dock" id="controlsPanel">
+
+          <!-- ЯЧЕЙКА 1: Выбранный клип -->
+          <div class="dock-cell dock-clip">
+            <div class="dock-label">Выбранный клип</div>
+            <div class="dock-clip-row">
+              <span id="activeClipName" class="active-clip-name">клип не выбран</span>
+              <button id="deleteClipBtn" class="btn-icon btn-delete" title="Удалить выбранный звук (Delete)">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 4.2h11"/>
+                  <path d="M6 4.2V2.7h4v1.5"/>
+                  <path d="M4 4.2l.7 9.1h6.6l.7-9.1"/>
+                  <path d="M6.6 6.8v4.2M9.4 6.8v4.2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ЯЧЕЙКА 2: Параметры -->
+          <div class="dock-cell dock-params">
+            <div class="param-module">
+              <div class="param-head">
+                <label for="pitchCtrl">Тон / Скорость</label>
+                <span class="val-display" id="pitchVal">1.0</span>
+              </div>
+              <input type="range" id="pitchCtrl" min="0.2" max="2.0" step="0.1" value="1.0" />
+            </div>
+
+            <div class="param-module">
+              <div class="param-head">
+                <label for="volCtrl">Громкость</label>
+                <span class="val-display" id="volVal">1.0</span>
+              </div>
+              <input type="range" id="volCtrl" min="0" max="1" step="0.05" value="1.0" />
+            </div>
+
+            <div class="param-module">
+              <div class="param-head">
+                <label for="filterCtrl">Резкость</label>
+                <span class="val-display" id="filterVal">100%</span>
+              </div>
+              <input type="range" id="filterCtrl" min="0" max="100" step="1" value="100" />
+            </div>
+
+            <div class="param-module param-delay" id="delayRow">
+              <div class="param-head">
+                <label for="delayCtrl">Задержка</label>
+              </div>
+              <div class="delay-input-wrap">
+                <input type="number" id="delayCtrl" min="0" step="0.05" value="0" />
+                <span class="delay-unit">сек</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ЯЧЕЙКА 3: Воспроизведение и экспорт -->
+          <div class="dock-cell dock-transport">
+            <button id="playBtn" class="btn-play">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4 2.5v11l9-5.5-9-5.5z"/>
+              </svg>
+              <span>Прослушать</span>
+            </button>
+            <button id="downloadBtn" class="btn-download">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.5"/>
+                <path d="M4.8 7.2 8 10.4l3.2-3.2"/>
+                <path d="M2.5 13h11"/>
+              </svg>
+              <span>Скачать .WAV</span>
+            </button>
+          </div>
+
+        </footer>
+
+      </main>
+    </div>
+
+    <!-- Оверлей для вертикальной ориентации на телефоне -->
+    <div class="rotate-overlay" id="rotateOverlay" role="dialog" aria-modal="true" aria-label="Поверните телефон">
+      <svg class="rotate-icon" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="18" y="10" width="22" height="36" rx="3"/>
+        <circle cx="29" cy="40" r="1.5" fill="currentColor" stroke="none"/>
+        <path d="M46 20c5 4 8 10 8 17 0 6-3 11-8 15"/>
+        <path d="M49 52h-5v-5"/>
+      </svg>
+      <p class="rotate-text">Поверните телефон горизонтально<br />для работы в Foleyra</p>
+      <button type="button" id="dismissRotateBtn" class="btn-rotate-dismiss">Открыть всё равно</button>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

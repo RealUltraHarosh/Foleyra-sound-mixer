@@ -1,0 +1,1402 @@
+/* === База === */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #1A1B1E;
+  color: #EAECEF;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === Общая раскладка 100dvh с поддержкой вырезов экрана === */
+.layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  overflow: hidden;
+}
+
+/* === Кастомный скроллбар === */
+.timeline-wrap,
+.preset-list,
+.dock-params {
+  scrollbar-width: thin;
+  scrollbar-color: #3A3C44 transparent;
+}
+
+.timeline-wrap::-webkit-scrollbar,
+.preset-list::-webkit-scrollbar,
+.dock-params::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.timeline-wrap::-webkit-scrollbar-track,
+.preset-list::-webkit-scrollbar-track,
+.dock-params::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.timeline-wrap::-webkit-scrollbar-thumb,
+.preset-list::-webkit-scrollbar-thumb,
+.dock-params::-webkit-scrollbar-thumb {
+  background: #3A3C44;
+  border-radius: 2px;
+}
+
+.timeline-wrap::-webkit-scrollbar-thumb:hover,
+.preset-list::-webkit-scrollbar-thumb:hover,
+.dock-params::-webkit-scrollbar-thumb:hover {
+  background: #4E515C;
+}
+
+/* ============================================================
+   ЛЕВАЯ ПАНЕЛЬ (МОНОХРОМНЫЙ КОРПУС + МЕТКИ КАТЕГОРИЙ)
+   ============================================================ */
+.sidebar {
+  width: 232px;
+  height: 100%;
+  background: #232429;
+  border-right: 1px solid #32343B;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.layout.sidebar-collapsed .sidebar {
+  display: none;
+}
+
+.sidebar-header {
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: 1px solid #32343B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #EAECEF;
+}
+
+.brand-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8E929E;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-left: auto;
+}
+
+.btn-sidebar-toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2E3037;
+  color: #8E929E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.btn-sidebar-toggle:hover {
+  background: #383A42;
+  color: #EAECEF;
+  border-color: #42454E;
+}
+
+.btn-sidebar-open {
+  display: none;
+}
+
+.layout.sidebar-collapsed .btn-sidebar-open {
+  display: inline-flex;
+}
+
+.sidebar-search {
+  position: relative;
+  padding: 6px;
+  border-bottom: 1px solid #32343B;
+  flex-shrink: 0;
+}
+
+.sidebar-search .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8E929E;
+  pointer-events: none;
+}
+
+.sidebar-search input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px 0 26px;
+  background: #1A1B1E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  color: #EAECEF;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.sidebar-search input::placeholder {
+  color: #8E929E;
+}
+
+.sidebar-search input:focus {
+  border-color: #6B7080;
+}
+
+.preset-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.folder-group {
+  margin-bottom: 2px;
+}
+
+.folder-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  color: #EAECEF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.1s;
+}
+
+.folder-header:hover {
+  background: #2E3037;
+}
+
+.folder-chevron {
+  color: #8E929E;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.folder-group.open .folder-chevron {
+  transform: rotate(90deg);
+}
+
+.folder-icon {
+  color: #8E929E;
+  flex-shrink: 0;
+}
+
+.folder-group.open .folder-icon {
+  color: #EAECEF;
+}
+
+/* Вертикальная цветная метка категории (3px) */
+.category-stripe {
+  width: 3px;
+  height: 12px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.folder-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: #8E929E;
+}
+
+.folder-items {
+  display: none;
+  padding: 2px 0 3px 8px;
+}
+
+.folder-group.open .folder-items {
+  display: block;
+}
+
+.preset-empty {
+  padding: 12px 8px;
+  font-size: 12px;
+  color: #8E929E;
+  text-align: center;
+}
+
+.preset-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px;
+  margin-bottom: 1px;
+  border-radius: 2px;
+  background: transparent;
+  cursor: grab;
+  touch-action: manipulation;
+  transition: background-color 0.1s;
+}
+
+.preset-item:hover {
+  background: #2E3037;
+}
+
+.preset-item:active {
+  cursor: grabbing;
+}
+
+.preset-name {
+  flex: 1;
+  font-size: 12px;
+  color: #EAECEF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-preview,
+.btn-add-preset {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2E3037;
+  color: #8E929E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.btn-preview:hover,
+.btn-add-preset:hover {
+  background: #383A42;
+  color: #EAECEF;
+  border-color: #42454E;
+}
+
+/* ============================================================
+   ПРАВАЯ ЧАСТЬ: ТАЙМЛАЙН + НИЖНИЙ ДОК
+   ============================================================ */
+.mixer {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #1A1B1E;
+  overflow: hidden;
+}
+
+.workspace-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1A1B1E;
+  overflow: hidden;
+}
+
+/* ============================================================
+   ТАЙМЛАЙН
+   ============================================================ */
+.timeline-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #1A1B1E;
+  overflow: auto;
+}
+
+/* Левая колонка подписей дорожек (липкая, ширина 110px для точного старта Playhead) */
+.track-labels-col {
+  position: sticky;
+  left: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 110px;
+  background: #232429;
+  border-right: 1px solid #32343B;
+}
+
+.ruler-spacer {
+  position: sticky;
+  top: 0;
+  z-index: 26;
+  height: 26px;
+  background: #232429;
+  border-bottom: 1px solid #32343B;
+  flex-shrink: 0;
+}
+
+.track-label {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px 0 10px;
+  user-select: none;
+  flex-shrink: 0;
+  background: #232429;
+  transition: background-color 0.1s;
+}
+
+.track-label + .track-label {
+  border-top: 1px solid #32343B;
+}
+
+.track-label.active {
+  background: #2A2C32;
+  box-shadow: inset 2px 0 0 #8E929E;
+}
+
+.track-label.active .track-name {
+  color: #EAECEF;
+  font-weight: 600;
+}
+
+.track-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: #8E929E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-delete-track {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #8E929E;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.25;
+  transition: opacity 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.track-label:hover .btn-delete-track {
+  opacity: 0.85;
+}
+
+.btn-delete-track:hover {
+  opacity: 1 !important;
+  background: #2E3037;
+  color: #E5534B;
+}
+
+.new-track-label {
+  display: none;
+  height: 120px;
+  align-items: center;
+  padding: 0 10px;
+  border-top: 1px dashed #32343B;
+  color: #8E929E;
+  font-size: 11px;
+  flex-shrink: 0;
+  background: #232429;
+}
+
+.timeline-wrap.dragging-preset .new-track-label {
+  display: flex;
+}
+
+/* Правая колонка: линейка + дорожки + направляющие + playhead */
+.tracks-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: #1A1B1E;
+}
+
+/* Шкала времени */
+.time-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 26px;
+  background: #232429;
+  flex-shrink: 0;
+  border-bottom: 1px solid #32343B;
+}
+
+.ruler-mark {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: #8E929E;
+  transform: translateX(-50%);
+  top: 5px;
+  user-select: none;
+}
+
+.ruler-mark::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 5px;
+  background: #3D4049;
+  margin: 2px auto 0;
+}
+
+/* Дорожка + вертикальная сетка (0.1s = 25px, 0.5s = 125px от 0.0s) */
+.track-lane {
+  position: relative;
+  height: 120px;
+  padding-top: 0;
+  background-color: #1A1B1E;
+  background-image:
+    repeating-linear-gradient(to right,
+      rgba(234, 236, 239, 0.11) 0 2px,
+      transparent 2px 125px),
+    repeating-linear-gradient(to right,
+      rgba(234, 236, 239, 0.04) 0 1px,
+      transparent 1px 25px);
+  background-position: 0 0;
+  transition: background-color 0.1s;
+}
+
+.track-lane + .track-lane {
+  border-top: 1px solid #32343B;
+}
+
+.track-lane.drag-target {
+  background-color: rgba(234, 236, 239, 0.05);
+}
+
+.track-lane.drag-target-invalid {
+  background-color: rgba(229, 83, 75, 0.12);
+}
+
+/* Временная полоса создания новой дорожки */
+.new-track-lane {
+  display: none;
+  position: relative;
+  height: 120px;
+  border-top: 1px dashed #32343B;
+  background: rgba(234, 236, 239, 0.02);
+  align-items: center;
+  padding-left: 14px;
+}
+
+.timeline-wrap.dragging-preset .new-track-lane {
+  display: flex;
+}
+
+.new-track-hint {
+  font-size: 12px;
+  color: #8E929E;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ============================================================
+   КАРТОЧКА КЛИПА (ЦВЕТНОЕ КОДИРОВАНИЕ ПО КАТЕГОРИИ, БЕЗ РАМОК)
+   ============================================================ */
+.wave-block {
+  position: absolute;
+  top: 0;
+  height: calc(100% - 4px);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  background: var(--clip-bg-muted, rgba(255, 255, 255, 0.04));
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.1s;
+}
+
+.wave-block:active {
+  cursor: grabbing;
+}
+
+.wave-block.dragging {
+  z-index: 50;
+  opacity: 0.9;
+  cursor: grabbing;
+  transition: none;
+}
+
+.wave-block.dragging.invalid .clip-header {
+  background: #D94848;
+  color: #FFFFFF;
+}
+
+.wave-block.selected {
+  background: var(--clip-bg-selected, rgba(75, 163, 181, 0.12));
+}
+
+.clip-header {
+  height: 20px;
+  line-height: 20px;
+  padding: 0 6px;
+  border-radius: 2px 2px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #EAECEF;
+  background: var(--clip-header-muted, #2E3037);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.wave-block.selected .clip-header {
+  background: var(--clip-color, #4BA3B5);
+  color: #141518;
+  font-weight: 700;
+}
+
+.wave-block canvas {
+  display: block;
+  opacity: 0.68;
+  transition: opacity 0.1s;
+}
+
+.wave-block.selected canvas {
+  opacity: 1;
+}
+
+/* Силуэты при перетаскивании */
+.clip-drop-ghost {
+  position: absolute;
+  top: 0;
+  height: calc(100% - 4px);
+  border-radius: 2px;
+  background: rgba(234, 236, 239, 0.10);
+  border: 1px dashed #8E929E;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.clip-drop-ghost.invalid {
+  background: rgba(229, 83, 75, 0.22) !important;
+  border-color: #E5534B !important;
+}
+
+.ghost-block {
+  position: absolute;
+  top: 0;
+  height: calc(100% - 4px);
+  border-radius: 2px;
+  background: rgba(75, 163, 181, 0.16);
+  border: 1px dashed #4BA3B5;
+  pointer-events: none;
+  z-index: 12;
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 7px;
+  font-size: 11px;
+  color: #EAECEF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Вертикальные штрих-пунктирные направляющие (высота задаётся по всем дорожкам) */
+.drag-guide {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  border-left: 1px dashed rgba(234, 236, 239, 0.45);
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* Бегущая линия воспроизведения */
+.playhead {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: #EAECEF;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: 0 0 6px rgba(234, 236, 239, 0.35);
+}
+
+/* === Полоса кнопки «Добавить дорожку» === */
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #1A1B1E;
+  border-top: 1px solid #32343B;
+  flex-shrink: 0;
+}
+
+.btn-add-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  background: #232429;
+  color: #8E929E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.btn-add-track:hover:not(:disabled) {
+  background: #2E3037;
+  color: #EAECEF;
+  border-color: #42454E;
+}
+
+/* ============================================================
+   ЕДИНАЯ НИЖНЯЯ ДОК-ПАНЕЛЬ (МОНОХРОМНЫЙ СТУДИЙНЫЙ ПУЛЬТ)
+   ============================================================ */
+.controls-dock {
+  height: 84px;
+  padding-bottom: env(safe-area-inset-bottom);
+  flex-shrink: 0;
+  background: #232429;
+  border-top: 1px solid #32343B;
+  display: flex;
+  align-items: stretch;
+}
+
+.dock-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 16px;
+}
+
+.dock-cell + .dock-cell {
+  border-left: 1px solid #32343B;
+}
+
+/* Ячейка 1: Выбранный клип */
+.dock-clip {
+  width: 232px;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.dock-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8E929E;
+}
+
+.dock-clip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.active-clip-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #EAECEF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-icon {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid #32343B;
+  background: #2E3037;
+  color: #8E929E;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #383A42;
+  color: #E5534B;
+  border-color: #E5534B;
+}
+
+/* Ячейка 2: Параметры */
+.dock-params {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.param-module {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  max-width: 175px;
+  min-width: 95px;
+}
+
+.param-delay {
+  flex: 0 0 auto;
+  min-width: 100px;
+}
+
+.param-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.param-head label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #8E929E;
+  white-space: nowrap;
+}
+
+.val-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #EAECEF;
+}
+
+/* Монохромные ползунки */
+.param-module input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.param-module input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  background: #32343B;
+  border-radius: 2px;
+}
+
+.param-module input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 2px;
+  background: #EAECEF;
+  border: none;
+  cursor: pointer;
+}
+
+.param-module input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  background: #32343B;
+  border-radius: 2px;
+}
+
+.param-module input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 12px;
+  border-radius: 2px;
+  background: #EAECEF;
+  border: none;
+  cursor: pointer;
+}
+
+.param-module input[type="range"]:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Поле задержки */
+.delay-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.delay-input-wrap input[type="number"] {
+  width: 72px;
+  padding: 3px 6px;
+  background: #1A1B1E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  color: #EAECEF;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.1s;
+}
+
+.delay-input-wrap input[type="number"]:focus {
+  border-color: #6B7080;
+}
+
+.delay-input-wrap input[type="number"]:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.delay-input-wrap input[type="number"]::-webkit-inner-spin-button,
+.delay-input-wrap input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.35;
+}
+
+.delay-unit {
+  font-size: 11px;
+  color: #8E929E;
+}
+
+/* Ячейка 3: Воспроизведение и экспорт (монохромные) */
+.dock-transport {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-play,
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.1s, border-color 0.1s, opacity 0.1s;
+}
+
+.btn-play {
+  background: #2E3037;
+  color: #EAECEF;
+  border: 1px solid #42454E;
+}
+
+.btn-play:hover:not(:disabled) {
+  background: #383A42;
+  border-color: #525661;
+}
+
+.btn-download {
+  background: #EAECEF;
+  color: #1A1B1E;
+  border: 1px solid #EAECEF;
+}
+
+.btn-download:hover:not(:disabled) {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   ОВЕРЛЕЙ ПОВОРОТА ЭКРАНА (показывается только на телефоне в portrait)
+   ============================================================ */
+.rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #1A1B1E;
+  color: #EAECEF;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.rotate-icon {
+  color: #8E929E;
+}
+
+.rotate-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #EAECEF;
+}
+
+.btn-rotate-dismiss {
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  background: #232429;
+  color: #8E929E;
+  border: 1px solid #32343B;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.btn-rotate-dismiss:hover {
+  background: #2E3037;
+  color: #EAECEF;
+  border-color: #42454E;
+}
+
+/* ============================================================
+   АДАПТИВ: НОУТБУКИ И ПЛАНШЕТЫ (<= 1180px)
+   ============================================================ */
+@media (max-width: 1180px) {
+  .sidebar {
+    width: 208px;
+  }
+
+  .dock-cell {
+    padding: 8px 12px;
+  }
+
+  .dock-clip {
+    width: 184px;
+  }
+
+  .dock-params {
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .param-module {
+    flex: 1 0 108px;
+    min-width: 108px;
+    max-width: 160px;
+  }
+
+  .param-delay {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
+
+  .btn-play,
+  .btn-download {
+    padding: 0 11px;
+    font-size: 11px;
+  }
+}
+
+/* ============================================================
+   АДАПТИВ: МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ (LANDSCAPE)
+   ============================================================ */
+@media (max-height: 540px) and (orientation: landscape), (max-width: 950px) and (pointer: coarse) {
+  .sidebar {
+    width: 188px;
+  }
+
+  .sidebar-header {
+    height: 32px;
+    padding: 0 6px 0 8px;
+  }
+
+  .btn-sidebar-toggle {
+    width: 28px;
+    height: 28px;
+  }
+
+  .folder-items {
+    padding-left: 4px;
+  }
+
+  .btn-preview,
+  .btn-add-preset {
+    width: 32px;
+    height: 32px;
+  }
+
+  .folder-header,
+  .preset-item {
+    min-height: 36px;
+    gap: 4px;
+  }
+
+  .track-labels-col {
+    width: 80px;
+  }
+
+  .ruler-spacer,
+  .time-ruler {
+    height: 24px;
+  }
+
+  .track-label,
+  .track-lane,
+  .new-track-label,
+  .new-track-lane {
+    height: 72px;
+  }
+
+  .track-label {
+    padding: 0 5px 0 6px;
+    gap: 2px;
+  }
+
+  .track-name {
+    font-size: 11px;
+  }
+
+  .btn-delete-track {
+    width: 22px;
+    height: 22px;
+    opacity: 0.7;
+  }
+
+  .timeline-actions {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .btn-add-track {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .controls-dock {
+    height: 60px;
+  }
+
+  .dock-cell {
+    padding: 5px 8px;
+  }
+
+  .dock-clip {
+    width: 142px;
+    gap: 2px;
+  }
+
+  .dock-label {
+    font-size: 9px;
+  }
+
+  .active-clip-name {
+    font-size: 11px;
+  }
+
+  .btn-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dock-params {
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .param-module {
+    flex: 0 0 auto;
+    min-width: 104px;
+    max-width: 128px;
+    gap: 2px;
+  }
+
+  .param-delay {
+    min-width: 88px;
+  }
+
+  .param-head label {
+    font-size: 9px;
+  }
+
+  .val-display {
+    font-size: 10px;
+  }
+
+  .param-module input[type="range"] {
+    height: 18px;
+  }
+
+  .param-module input[type="range"]::-webkit-slider-thumb {
+    width: 14px;
+    height: 15px;
+    margin-top: -5.5px;
+  }
+
+  .param-module input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 15px;
+  }
+
+  .delay-input-wrap input[type="number"] {
+    width: 56px;
+    height: 26px;
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .dock-transport {
+    gap: 6px;
+  }
+
+  .btn-play,
+  .btn-download {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+/* ============================================================
+   АДАПТИВ: ВЕРТИКАЛЬНАЯ ОРИЕНТАЦИЯ НА ТЕЛЕФОНЕ (PORTRAIT)
+   ============================================================ */
+@media (max-width: 767px) and (orientation: portrait) {
+  body:not(.allow-portrait) .rotate-overlay {
+    display: flex;
+  }
+
+  html,
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .mixer {
+    order: 1;
+    height: auto;
+    overflow: visible;
+  }
+
+  .workspace-main {
+    flex: none;
+    overflow: visible;
+  }
+
+  .timeline-wrap {
+    flex: none;
+    height: 240px;
+    overflow: auto;
+  }
+
+  .track-labels-col {
+    width: 80px;
+  }
+
+  .track-label,
+  .track-lane,
+  .new-track-label,
+  .new-track-lane {
+    height: 80px;
+  }
+
+  .track-label {
+    padding: 0 5px 0 6px;
+    gap: 2px;
+  }
+
+  .track-name {
+    font-size: 11px;
+  }
+
+  .btn-delete-track {
+    width: 22px;
+    height: 22px;
+    opacity: 0.7;
+  }
+
+  .controls-dock {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dock-cell {
+    padding: 10px 12px;
+  }
+
+  .dock-cell + .dock-cell {
+    border-left: none;
+    border-top: 1px solid #32343B;
+  }
+
+  .dock-clip {
+    width: 100%;
+  }
+
+  .dock-params {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .param-module {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .param-module input[type="range"] {
+    height: 20px;
+  }
+
+  .param-module input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+  }
+
+  .param-module input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dock-transport {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .btn-play,
+  .btn-download {
+    flex: 1;
+    justify-content: center;
+    height: 38px;
+  }
+
+  .sidebar {
+    order: 2;
+    width: 100%;
+    height: auto;
+    max-height: 55dvh;
+    border-right: none;
+    border-top: 1px solid #32343B;
+  }
+
+  .layout.sidebar-collapsed .sidebar {
+    display: flex;
+  }
+
+  .btn-sidebar-close,
+  .btn-sidebar-open,
+  .layout.sidebar-collapsed .btn-sidebar-open {
+    display: none;
+  }
+
+  .btn-preview,
+  .btn-add-preset {
+    width: 32px;
+    height: 32px;
+  }
+
+  .preset-list {
+    overflow-y: auto;
+    max-height: 45dvh;
+  }
+}
